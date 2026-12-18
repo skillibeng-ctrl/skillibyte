@@ -507,6 +507,42 @@ h1 span {
   min-height: 36px;
 }
 
+.undo-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 13px;
+  color: #5e5a6c;
+  background: #f2effe;
+  border: 1px solid #e8e2fc;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.undo-notice > span {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-notice button {
+  padding: 2px 3px;
+  color: #684fc9;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.undo-notice .dismiss-notice {
+  color: #8c8998;
+  font-size: 17px;
+  font-weight: 400;
+}
+
 .lesson-section {
   margin-top: 39px;
 }
@@ -672,6 +708,32 @@ h2 {
 .lesson-arrow {
   color: #c4c1cc;
   font-size: 14px;
+}
+
+.delete-lesson {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #a19daa;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 18px;
+  opacity: 0;
+  transition: opacity 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.lesson-row:hover .delete-lesson,
+.delete-lesson:focus-visible {
+  opacity: 1;
+}
+
+.delete-lesson:hover {
+  color: #b94c5c;
+  background: #fff0f1;
 }
 
 .empty-state {

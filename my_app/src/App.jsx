@@ -42,6 +42,7 @@ function App() {
   const [newCategory, setNewCategory] = useState('Code')
   const [minutes, setMinutes] = useState('15')
   const searchRef = useRef(null)
+  const [lastDeleted, setLastDeleted] = useState(null)
 
   useEffect(() => {
     window.localStorage.setItem('skillibyte-lessons', JSON.stringify(lessons))
@@ -83,6 +84,17 @@ function App() {
     setLessons((current) => current.map((lesson) => (
       lesson.id === id ? { ...lesson, done: !lesson.done } : lesson
     )))
+  }
+
+  function removeLesson(lesson) {
+    setLessons((current) => current.filter((item) => item.id !== lesson.id))
+    setLastDeleted(lesson)
+  }
+
+  function restoreLesson() {
+    if (!lastDeleted) return
+    setLessons((current) => [lastDeleted, ...current])
+    setLastDeleted(null)
   }
 
   function addLesson(event) {
@@ -189,6 +201,14 @@ function App() {
             </form>
           )}
 
+          {lastDeleted && (
+            <div className="undo-notice" role="status">
+              <span>“{lastDeleted.title}” removed</span>
+              <button onClick={restoreLesson}>Undo</button>
+              <button className="dismiss-notice" onClick={() => setLastDeleted(null)} aria-label="Dismiss removal notice">×</button>
+            </div>
+          )}
+
           <section className="lesson-section" id="library">
             <div className="section-heading">
               <div><p className="eyebrow">YOUR LEARNING PATH</p><h2>Today's lessons <span className="lesson-total">{visibleLessons.length}</span></h2></div>
@@ -202,6 +222,7 @@ function App() {
                 <article className={`lesson-row ${lesson.done ? 'is-done' : ''}`} key={lesson.id}>
                   <button className={`lesson-check ${lesson.done ? 'checked' : ''}`} onClick={() => toggleLesson(lesson.id)} aria-label={`${lesson.done ? 'Mark incomplete' : 'Complete'}: ${lesson.title}`} aria-pressed={lesson.done}>{lesson.done && <span>✓</span>}</button>
                   <div className="lesson-info"><h3>{lesson.title}</h3><div className="lesson-meta"><span className={`category-pill ${lesson.category.toLowerCase()}`}>{lesson.category}</span><span className="meta-dot">·</span><span>{lesson.minutes} min</span></div></div>
+                  <button className="delete-lesson" onClick={() => removeLesson(lesson)} aria-label={`Remove lesson: ${lesson.title}`}>×</button>
                   <span className="lesson-arrow" aria-hidden="true">↗</span>
                 </article>
               ))}
