@@ -101,13 +101,20 @@ function App() {
 
   function removeLesson(lesson) {
     setLessons((current) => current.filter((item) => item.id !== lesson.id))
-    setLastDeleted(lesson)
+    setLastDeleted([lesson])
   }
 
   function restoreLesson() {
     if (!lastDeleted) return
-    setLessons((current) => [lastDeleted, ...current])
+    setLessons((current) => [...lastDeleted, ...current])
     setLastDeleted(null)
+  }
+
+  function clearCompletedLessons() {
+    const completed = lessons.filter((lesson) => lesson.done)
+    if (!completed.length || !window.confirm(`Remove all ${completed.length} completed lessons?`)) return
+    setLessons((current) => current.filter((lesson) => !lesson.done))
+    setLastDeleted(completed)
   }
 
   function exportBackup() {
@@ -257,7 +264,7 @@ function App() {
 
           {lastDeleted && (
             <div className="undo-notice" role="status">
-              <span>“{lastDeleted.title}” removed</span>
+              <span>{lastDeleted.length === 1 ? `“${lastDeleted[0].title}” removed` : `${lastDeleted.length} lessons removed`}</span>
               <button onClick={restoreLesson}>Undo</button>
               <button className="dismiss-notice" onClick={() => setLastDeleted(null)} aria-label="Dismiss removal notice">×</button>
             </div>
@@ -273,6 +280,7 @@ function App() {
                 <div className="filter-tabs status-tabs" role="group" aria-label="Filter lessons by completion">
                   {completionFilters.map((item) => <button key={item} className={completionFilter === item ? 'filter-tab selected' : 'filter-tab'} onClick={() => setCompletionFilter(item)} aria-pressed={completionFilter === item}>{item}</button>)}
                 </div>
+                {completedCount > 0 && <button className="clear-completed" onClick={clearCompletedLessons}>Clear completed</button>}
               </div>
             </div>
 
