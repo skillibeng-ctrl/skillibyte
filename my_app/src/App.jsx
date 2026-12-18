@@ -11,6 +11,7 @@ const starterLessons = [
 ]
 
 const categories = ['All', 'Code', 'Design', 'Product']
+const completionFilters = ['All lessons', 'To do', 'Done']
 
 function loadLessons() {
   try {
@@ -36,6 +37,7 @@ function loadLessons() {
 function App() {
   const [lessons, setLessons] = useState(loadLessons)
   const [category, setCategory] = useState('All')
+  const [completionFilter, setCompletionFilter] = useState('All lessons')
   const [query, setQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [title, setTitle] = useState('')
@@ -76,9 +78,11 @@ function App() {
     return lessons.filter((lesson) => {
       const matchesCategory = category === 'All' || lesson.category === category
       const matchesQuery = !normalizedQuery || lesson.title.toLowerCase().includes(normalizedQuery)
-      return matchesCategory && matchesQuery
+      const matchesCompletion = completionFilter === 'All lessons'
+        || (completionFilter === 'Done' ? lesson.done : !lesson.done)
+      return matchesCategory && matchesQuery && matchesCompletion
     })
-  }, [category, lessons, query])
+  }, [category, completionFilter, lessons, query])
 
   function toggleLesson(id) {
     setLessons((current) => current.map((lesson) => (
@@ -212,8 +216,13 @@ function App() {
           <section className="lesson-section" id="library">
             <div className="section-heading">
               <div><p className="eyebrow">YOUR LEARNING PATH</p><h2>Today's lessons <span className="lesson-total">{visibleLessons.length}</span></h2></div>
-              <div className="filter-tabs" role="group" aria-label="Filter lessons by track">
-                {categories.map((item) => <button key={item} className={category === item ? 'filter-tab selected' : 'filter-tab'} onClick={() => setCategory(item)}>{item}</button>)}
+              <div className="filter-groups">
+                <div className="filter-tabs" role="group" aria-label="Filter lessons by track">
+                  {categories.map((item) => <button key={item} className={category === item ? 'filter-tab selected' : 'filter-tab'} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>)}
+                </div>
+                <div className="filter-tabs status-tabs" role="group" aria-label="Filter lessons by completion">
+                  {completionFilters.map((item) => <button key={item} className={completionFilter === item ? 'filter-tab selected' : 'filter-tab'} onClick={() => setCompletionFilter(item)} aria-pressed={completionFilter === item}>{item}</button>)}
+                </div>
               </div>
             </div>
 
