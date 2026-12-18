@@ -1,12 +1,17 @@
-# React + Vite
+# Skillibyte
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Skillibyte is a small, responsive learning dashboard for building a daily habit out of bite-sized lessons. Track Code, Design, and Product topics, search and filter your learning path, and save progress locally in your browser.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```sh
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+## Available commands
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `npm run dev` — start the local development server
+- `npm run build` — create a production build
+- `npm run lint` — check the project with ESLint
+- `npm run preview` — preview the production build
