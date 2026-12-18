@@ -13,19 +13,26 @@ const starterLessons = [
 const categories = ['All', 'Code', 'Design', 'Product']
 const completionFilters = ['All lessons', 'To do', 'Done']
 
+function isValidLessonList(lessons) {
+  return Array.isArray(lessons) && lessons.every((lesson) => (
+    Number.isInteger(lesson.id)
+    && typeof lesson.title === 'string'
+    && lesson.title.trim().length > 0
+    && lesson.title.length <= 100
+    && categories.slice(1).includes(lesson.category)
+    && Number.isInteger(lesson.minutes)
+    && lesson.minutes >= 1
+    && lesson.minutes <= 180
+    && typeof lesson.done === 'boolean'
+  )) && new Set(lessons.map((lesson) => lesson.id)).size === lessons.length
+}
+
 function loadLessons() {
   try {
     const saved = window.localStorage.getItem('skillibyte-lessons')
     if (!saved) return starterLessons
     const parsed = JSON.parse(saved)
-    const valid = Array.isArray(parsed) && parsed.every((lesson) => (
-      Number.isInteger(lesson.id)
-      && typeof lesson.title === 'string'
-      && categories.slice(1).includes(lesson.category)
-      && Number.isInteger(lesson.minutes)
-      && typeof lesson.done === 'boolean'
-    ))
-    if (valid) return parsed
+    if (isValidLessonList(parsed)) return parsed
     console.warn('Saved lessons were invalid; using the starter learning path.')
     return starterLessons
   } catch (error) {
@@ -44,7 +51,9 @@ function App() {
   const [newCategory, setNewCategory] = useState('Code')
   const [minutes, setMinutes] = useState('15')
   const searchRef = useRef(null)
+  const importInputRef = useRef(null)
   const [lastDeleted, setLastDeleted] = useState(null)
+  const [importError, setImportError] = useState('')
 
   useEffect(() => {
     window.localStorage.setItem('skillibyte-lessons', JSON.stringify(lessons))
@@ -116,6 +125,26 @@ function App() {
     URL.revokeObjectURL(url)
   }
 
+  async function importBackup(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    try {
+      const backup = JSON.parse(await file.text())
+      if (backup?.version !== 1 || !isValidLessonList(backup.lessons)) {
+        throw new Error('This file is not a valid Skillibyte backup.')
+      }
+      if (!window.confirm('Importing this backup replaces your current lesson list. Continue?')) return
+      setLessons(backup.lessons)
+      setLastDeleted(null)
+      setImportError('')
+    } catch (error) {
+      console.error('Could not import lesson backup.', error)
+      setImportError(error instanceof SyntaxError ? 'The selected file is not valid JSON.' : error.message)
+    }
+  }
+
   function addLesson(event) {
     event.preventDefault()
     const cleanTitle = title.trim()
@@ -178,11 +207,14 @@ function App() {
             </div>
             <div className="welcome-actions">
               <button className="secondary-button" onClick={exportBackup}>Export backup</button>
+              <button className="secondary-button" onClick={() => importInputRef.current?.click()}>Import backup</button>
+              <input ref={importInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={importBackup} aria-label="Choose a Skillibyte backup file" />
               <button className="primary-button" onClick={() => setShowForm((open) => !open)}>
                 <span aria-hidden="true">＋</span> Add a lesson
               </button>
             </div>
           </section>
+          {importError && <p className="import-error" role="alert">{importError}</p>}
 
           <section className="summary-grid" aria-label="Learning progress">
             <article className="summary-card progress-card">

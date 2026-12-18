@@ -273,6 +273,22 @@ kbd {
   gap: 8px;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.import-error {
+  margin: -15px 0 18px;
+  color: #b94c5c;
+  font-size: 11px;
+}
+
 .eyebrow {
   margin: 0 0 9px;
   color: #9a96aa;
