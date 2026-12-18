@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 
 const starterLessons = [
@@ -41,10 +41,32 @@ function App() {
   const [title, setTitle] = useState('')
   const [newCategory, setNewCategory] = useState('Code')
   const [minutes, setMinutes] = useState('15')
+  const searchRef = useRef(null)
 
   useEffect(() => {
     window.localStorage.setItem('skillibyte-lessons', JSON.stringify(lessons))
   }, [lessons])
+
+  useEffect(() => {
+    function handleSearchShortcut(event) {
+      const target = event.target
+      const typing = target instanceof HTMLElement
+        && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+
+      if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+
+      if (event.key === 'Escape' && document.activeElement === searchRef.current) {
+        setQuery('')
+        searchRef.current.blur()
+      }
+    }
+
+    window.addEventListener('keydown', handleSearchShortcut)
+    return () => window.removeEventListener('keydown', handleSearchShortcut)
+  }, [])
 
   const completedCount = lessons.filter((lesson) => lesson.done).length
   const progress = lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0
@@ -109,7 +131,7 @@ function App() {
           <div className="topbar-right">
             <label className="search-box">
               <span aria-hidden="true">⌕</span>
-              <input aria-label="Search lessons" placeholder="Search lessons..." value={query} onChange={(event) => setQuery(event.target.value)} />
+              <input ref={searchRef} aria-label="Search lessons" placeholder="Search lessons..." value={query} onChange={(event) => setQuery(event.target.value)} />
               <kbd>/</kbd>
             </label>
             <button className="avatar small-avatar" aria-label="Your profile">S</button>
