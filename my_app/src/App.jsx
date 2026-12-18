@@ -101,6 +101,21 @@ function App() {
     setLastDeleted(null)
   }
 
+  function exportBackup() {
+    const backup = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      lessons,
+    }
+    const file = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `skillibyte-backup-${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   function addLesson(event) {
     event.preventDefault()
     const cleanTitle = title.trim()
@@ -161,9 +176,12 @@ function App() {
               <h1>Make today <span>count.</span></h1>
               <p className="welcome-copy">A little progress adds up. Pick up where you left off.</p>
             </div>
-            <button className="primary-button" onClick={() => setShowForm((open) => !open)}>
-              <span aria-hidden="true">＋</span> Add a lesson
-            </button>
+            <div className="welcome-actions">
+              <button className="secondary-button" onClick={exportBackup}>Export backup</button>
+              <button className="primary-button" onClick={() => setShowForm((open) => !open)}>
+                <span aria-hidden="true">＋</span> Add a lesson
+              </button>
+            </div>
           </section>
 
           <section className="summary-grid" aria-label="Learning progress">

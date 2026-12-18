@@ -267,6 +267,12 @@ kbd {
   margin-bottom: 30px;
 }
 
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .eyebrow {
   margin: 0 0 9px;
   color: #9a96aa;
@@ -329,6 +335,25 @@ h1 span {
 .primary-button > span {
   font-size: 17px;
   font-weight: 400;
+}
+
+.secondary-button {
+  min-height: 38px;
+  padding: 0 12px;
+  color: #6d687c;
+  background: #fff;
+  border: 1px solid #e8e6ed;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.secondary-button:hover {
+  color: #6248c5;
+  border-color: #cfc6f2;
 }
 
 .summary-grid {
@@ -903,7 +928,15 @@ h2 {
     margin-bottom: 21px;
   }
 
-  .welcome-row .primary-button {
+  .welcome-actions {
+    width: 100%;
+  }
+
+  .welcome-actions button {
+    flex: 1;
+  }
+
+  .welcome-actions .primary-button {
     align-self: stretch;
   }
 
